@@ -4,6 +4,8 @@ Use the checks that matter to the paper; this is not a requirement to run every 
 
 ## Build the chain from materials to claim
 
+Keep research protocols and ethics applications outside the review. Use the paper, data, code, questionnaires, public or supplied analysis preregistrations and collection records. Check the source before opening a search result or attachment. When a question is unresolved within that scope, state precisely what the available evidence supports.
+
 For each reported result, identify the source records, inclusion rule, unit of observation, scoring, model/test and displayed rounding. An agreement with a printed number establishes numerical reproduction, not that the underlying decision was justified.
 
 Keep a private computation ledger with source/version identifiers and enough code to recover the finding. The reader-facing report should carry the explanation and needed values, rather than links to that ledger.

@@ -46,9 +46,9 @@ The source mapping is private provenance. Only its human-facing label and quote 
 Use a top-level `discussion` array for specific background questions the authors asked you to answer. Each entry needs a unique `id`, a `title` and a nonempty `blocks` array. Add a `location` or checked `quotes` as needed. Each block is a paragraph string or an object containing exactly one of `heading` (string), `table` (table object) or `figure` (figure object). For example
 
 ```json
-{"id":"dates","title":"Which visit determines eligibility?",
- "blocks":["The protocol uses the first visit.",{"heading":"How to read the dates"},
-           "The later date records the follow-up appointment."]}
+{"id":"dates","title":"Which date determines eligibility?",
+ "blocks":["The analysis uses the date of the first response.",{"heading":"How to read the dates"},
+           "The later date records the follow-up survey."]}
 ```
 
 These sections follow the issues and have index links, without checkboxes, choices or exported decisions. They start on new PDF pages. When there are no open issues, use `issues: []` with a short, scope-limited `no_issues_message`. Omit the discussion array when only new issues are requested.

@@ -10,7 +10,8 @@ Produce a report that coauthors can act on without opening audit logs or reconst
 ## Establish the review target
 
 - Identify the authoritative draft or proof and keep its page references distinct from response letters, prior submissions and reconstructed manuscripts. Quote the version being reviewed, not a corrected working draft.
-- Use available data, scripts, survey definitions, registration/materials and relevant connected sources to resolve factual questions. Keep original inputs, reproducibility calculations and private notes separate from a manuscript repository when appropriate.
+- Use available data, scripts, survey definitions, analysis preregistrations and relevant study materials to resolve factual questions. Keep original inputs, reproducibility calculations and private notes separate from a manuscript repository when appropriate.
+- Exclude research protocols and ethics applications from paper reviews. Do not search for, open or rely on them, including attachments, excerpts in previous reports and references supplied to independent reviewers. Apply the same scope to every reviewer.
 - Match the depth of work to the request and available materials. A proof-only review does not automatically require a new statistical project. Missing revision code may prevent exact reproduction even when a transparent independent reconstruction is possible.
 
 For an empirical/statistical review, read [references/review-method.md](references/review-method.md). It covers units, missingness, tests, model comparisons and collection/version provenance.

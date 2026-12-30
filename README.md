@@ -65,6 +65,8 @@ In **Claude Code**:
 
 Specify the manuscript version, available materials and review scope. The skill distinguishes exact reproduction from independent reconstruction, checks that proposed wording matches the selected analysis, and asks a separate reader to challenge unclear explanations. A proof-only review can use a narrower scope.
 
+The review covers the manuscript, data, code, questionnaires and relevant analysis preregistrations. Research protocols and ethics applications are outside its scope, including for independent reviewers.
+
 ## Review, choose and return
 
 For a follow-up, provide the revised draft and the previous choices. Ask for new issues only to keep settled decisions off the list unless fresh evidence changes the recommendation. Background questions can have their own read-only sections after the action list. Optional supporting images expand in the offline HTML, with descriptive captions in print. Only open issues appear in the choices file.
