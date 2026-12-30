@@ -25,6 +25,7 @@ Keep a private computation ledger with source/version identifiers and enough cod
 ## Tests and interpretation
 
 - Check the outcome, contrast direction, independent versus paired units, degrees of freedom, effective n, p-values, intervals, coefficients, units and table stars.
+- For a claim that one measure predicts an outcome better than another, identify the quantity being compared. Test the difference directly on comparable samples and units. Preserve dependence when respondents or outcomes overlap. Report the difference, uncertainty and an appropriate two-sided p-value when available. Separate tests against zero cannot establish a difference. Distinguish fit in the observed sample from performance on new observations.
 - Separate an actual data/scoring error from an inferential choice. For example, show the change from correcting missingness separately from the additional change under robust standard errors. A positive estimate becoming uncertain does not become a negative effect or proof of no effect.
 - Identify b versus standardized beta, Wald versus model-comparison tests, descriptive raw means versus latent means, and overall versus interaction/subtype tests. Explain the distinction only to the depth needed for the issue.
 - Verify nesting and compatible identification before interpreting a model difference test. Use the appropriate scaled procedure rather than subtracting scaled chi-squares. A failed nesting comparison does not automatically invalidate every individual fitted model.

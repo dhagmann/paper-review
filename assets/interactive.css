@@ -61,6 +61,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .issue-index-link:hover {background:#f3f5f8}
 .issue-index-link .index-title {flex:1}
 .index-number {font-weight:600;color:var(--navy);min-width:18px}
+.discussion-index{margin-top:10px;color:var(--muted);font:13px/1.65 Inter,Arial,sans-serif}
+.discussion-index button{border:0;background:none;color:var(--navy);cursor:pointer;
+ font:inherit;text-decoration:underline;text-underline-offset:3px;padding:3px 9px}
+.answer{border-top:1px solid var(--rule);padding:15pt 0}
+.answer p{margin:7pt 0}.answer .context p{margin:0}.answer .where{margin:1pt 0 8pt}
+.review-image{border:1px solid var(--rule);border-radius:4px;margin:6px 0}
+.review-image summary{font:600 14px/1.5 Inter,Arial,sans-serif;cursor:pointer;padding:9px 12px;color:var(--navy)}
+.review-image img{display:block;margin:auto;height:auto}
+.review-image .tablenote{padding:0 12px 6px}
+.image-caption{display:none}
 .review-toolbar button:disabled {cursor:default;opacity:.5}
 .wording-heading {display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
 .review-ready .wording-tools {display:flex;gap:7px;flex-wrap:wrap}
@@ -96,6 +106,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 [hidden] {display:none!important}
 @media print {
+ .page-start,.answer{break-before:page}
+ .answer{padding:5pt 0 0}
+ .review-image{display:none}
+ .image-caption{display:block;color:var(--muted);font:8pt/1.4 Inter,Arial,sans-serif}
  html {print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .interactive-only,.review-ready .interactive-only,.wording-editor {display:none!important}
  .review-print-note:not(:empty) {display:block}

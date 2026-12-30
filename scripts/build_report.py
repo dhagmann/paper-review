@@ -71,6 +71,47 @@ def table_markup(table):
     return ''.join(parts)
 
 
+def figure_markup(figure, root):
+    image_path = root / figure['path']
+    mime = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+            '.webp': 'image/webp'}.get(image_path.suffix.lower())
+    if not mime:
+        raise ValueError('Context figures must be PNG, JPEG or WebP.')
+    image = base64.b64encode(image_path.read_bytes()).decode('ascii')
+    caption = esc(figure['caption'])
+    label = esc(figure.get('label', 'Figure context'))
+    img = f'<img alt="{caption}" style="max-width:100%" src="data:{mime};base64,{image}">'
+    if figure.get('expandable'):
+        return (f'<details class="review-image"><summary>{label}</summary>{img}'
+                f'<p class="tablenote">{caption}</p></details>'
+                f'<p class="image-caption">{label} · {caption}</p>')
+    return (f'<figure class="tableblock"><figcaption class="label">{label}</figcaption>'
+            f'{img}<p class="tablenote">{caption}</p></figure>')
+
+
+def discussion_markup(note, sources, root):
+    parts = [f'<section class="answer"><h2 tabindex="-1">{esc(note["title"])}</h2>']
+    if note.get('location'):
+        parts.append(f'<p class="where">{esc(note["location"])}</p>')
+    for quote in note.get('quotes', []):
+        label = sources[quote['source']].get('label', quote['source'])
+        locator = f'p. {quote["page"]}' if quote.get('page') else quote['locator']
+        parts.append(f'<div class="context"><div class="label">Current draft</div>'
+                     f'<p>{esc(quote["text"])}</p><div class="source">{esc(label)}, {esc(locator)}</div></div>')
+    for block in note['blocks']:
+        if isinstance(block, str):
+            parts.append(f'<p>{esc(block)}</p>')
+        elif isinstance(block, dict) and len(block) == 1 and 'heading' in block:
+            parts.append(f'<h3>{esc(block["heading"])}</h3>')
+        elif isinstance(block, dict) and len(block) == 1 and 'table' in block:
+            parts.append(table_markup(block['table']))
+        elif isinstance(block, dict) and len(block) == 1 and 'figure' in block:
+            parts.append(figure_markup(block['figure'], root))
+        else:
+            raise ValueError(f'Unknown discussion block in {note["id"]}.')
+    return ''.join(parts) + '</section>'
+
+
 def build(input_path, output_dir, basename):
     report = json.loads(input_path.read_text())
     root = input_path.parent
@@ -79,8 +120,15 @@ def build(input_path, output_dir, basename):
         source_path = root / source.get('text_path', source['path'])
         source_texts[key] = read_source(source_path)
     issues = report['issues']
-    if len({issue['id'] for issue in issues}) != len(issues):
-        raise ValueError('Issue ids must be unique.')
+    discussion = report.get('discussion', [])
+    entries = issues + discussion
+    if len({entry['id'] for entry in entries}) != len(entries):
+        raise ValueError('Issue and discussion ids must be unique.')
+    for note in discussion:
+        if set(note) - {'id', 'title', 'location', 'quotes', 'blocks'}:
+            raise ValueError('Discussion sections are read-only. Put decisions and edits in issues.')
+        if not note.get('title') or not isinstance(note.get('blocks'), list) or not note['blocks']:
+            raise ValueError('Discussion sections need a title and a nonempty list of blocks.')
     if not issues and not report.get('no_issues_message'):
         raise ValueError('An empty review needs an explicit scope-limited no_issues_message.')
     for issue in issues:
@@ -96,7 +144,8 @@ def build(input_path, output_dir, basename):
                 raise ValueError(f'Alternative replacements need explicit conditions in {issue["id"]}.')
         if set(indices) & set(issue.get('omit_quotes', [])):
             raise ValueError('An edited source quote cannot be omitted.')
-        for quote in issue['quotes']:
+    for issue in entries:
+        for quote in issue.get('quotes', []):
             if quote.get('page') is None and not quote.get('locator'):
                 raise ValueError(f'Quotation needs a page or precise locator in {issue["id"]}.')
             text = source_texts[quote['source']]
@@ -115,6 +164,13 @@ def build(input_path, output_dir, basename):
     manifest = manifest_for(report, basename)
     interactive_issues = {issue['id']: issue for issue in manifest['issues']}
     style = (SKILL / 'assets/report.css').read_text() + '\n' + (SKILL / 'assets/interactive.css').read_text()
+    index_title = 'One open decision' if discussion and len(issues) == 1 else 'Issues'
+    if not issues:
+        index_title = 'Discussion'
+    notes_index = ''
+    if discussion:
+        buttons = ''.join(f'<button type="button">{esc(note["title"])}</button>' for note in discussion)
+        notes_index = f'<div class="discussion-index">{"Discussion" if issues else ""}{buttons}</div>'
     parts = ['<!doctype html><html lang="en"><meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width,initial-scale=1">',
              f'<title>{esc(report["title"])}</title><style>{style}</style>',
@@ -133,9 +189,9 @@ def build(input_path, output_dir, basename):
              'Full rewritten passages remain unmarked in the current-text panel for readability. '
              '★ marks the recommended implementation option.</p>',
              '<nav id="issue-navigation" class="issue-navigation interactive-only" aria-labelledby="issue-index-heading">'
-             '<h2 id="issue-index-heading">Issues</h2>'
+             f'<h2 id="issue-index-heading">{index_title}</h2>'
              '<p class="index-legend">✓ Revision selected · ? Discuss Further · □ Unreviewed</p>'
-             '<div id="issue-index-list"></div></nav>']
+             f'<div id="issue-index-list"></div>{notes_index}</nav>']
     classes = {'Reporting fix': 'fix', 'Editorial fix': 'fix', 'Analysis decision': 'decision',
                'Author confirmation': 'confirm', 'Package update': 'package'}
     for number, issue in enumerate(issues, 1):
@@ -143,7 +199,8 @@ def build(input_path, output_dir, basename):
         by_quote = {}
         for edit in edits:
             by_quote.setdefault(edit['quote'], []).append(edit)
-        parts.extend([f'<article class="issue" data-id="{esc(issue["id"])}">',
+        layout = ' page-start' if issue.get('new_page') else ''
+        parts.extend([f'<article class="issue{layout}" data-id="{esc(issue["id"])}">',
                       '<div class="itemhead"><span class="check" role="img" aria-label="No option selected" data-state="pending"></span>',
                       f'<h2 tabindex="-1">{number}. {esc(issue["title"])} <span class="pill {classes.get(issue["status"], "confirm")}">'
                       f'{esc(issue["status"])}</span></h2></div>', f'<p class="where">{esc(issue["location"])}</p>'])
@@ -156,16 +213,9 @@ def build(input_path, output_dir, basename):
             current = word_diff(quote['text'], variants[0]['text'])[0] if len(variants) == 1 else esc(quote['text'])
             parts.append(f'<div class="context"><div class="label">Current draft</div><p class="current-text">{current}</p>'
                          f'<div class="source">{esc(label)}, {esc(locator)}</div></div>')
-        for figure in issue.get('figures', []):
-            image_path = root / figure['path']
-            mime = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp'}.get(image_path.suffix.lower())
-            if not mime:
-                raise ValueError('Context figures must be PNG, JPEG or WebP.')
-            image = base64.b64encode(image_path.read_bytes()).decode('ascii')
-            parts.append(f'<figure class="tableblock"><figcaption class="label">{esc(figure.get("label", "Figure context"))}</figcaption>'
-                         f'<img alt="{esc(figure["caption"])}" style="max-width:100%" src="data:{mime};base64,{image}">'
-                         f'<p class="tablenote">{esc(figure["caption"])}</p></figure>')
-        parts.append('<h3>What needs to change and why</h3><div class="why">')
+        parts.extend(figure_markup(figure, root) for figure in issue.get('figures', []))
+        heading = issue.get('explanation_heading', 'What needs to change and why')
+        parts.append(f'<h3>{esc(heading)}</h3><div class="why">')
         parts.extend(f'<p>{esc(text)}</p>' for text in issue['explanation'])
         parts.extend(table_markup(table) for table in issue.get('tables', []))
         parts.extend(f'<p>{esc(text)}</p>' for text in issue.get('after_table', []))
@@ -221,6 +271,7 @@ def build(input_path, output_dir, basename):
         parts.append('</ol><p class="issue-conflicts interactive-only" role="alert" hidden></p></article>')
     if not issues:
         parts.append(f'<p>{esc(report["no_issues_message"])}</p>')
+    parts.extend(discussion_markup(note, sources, root) for note in discussion)
     encoded_manifest = json.dumps(manifest, ensure_ascii=False).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
     parts.extend(['</main>', f'<script type="application/json" id="review-manifest">{encoded_manifest}</script>',
                   '<script>' + (SKILL / 'assets/interactive.js').read_text() + '</script>', '</html>'])
@@ -230,7 +281,7 @@ def build(input_path, output_dir, basename):
     assert 'href=' not in rendered
     html_path.write_text(rendered)
     (output_dir / 'issue-register.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
-    (output_dir / 'quote-checks.json').write_text(json.dumps({'issues': len(issues), 'quotes': len(checks),
+    (output_dir / 'quote-checks.json').write_text(json.dumps({'issues': len(issues), 'discussion': len(discussion), 'quotes': len(checks),
         'all_matched': all(check['matched'] for check in checks), 'input_sha256': hashlib.sha256(input_path.read_bytes()).hexdigest(),
         'checks': checks}, ensure_ascii=False, indent=2) + '\n')
     noun = 'issue' if len(issues) == 1 else 'issues'

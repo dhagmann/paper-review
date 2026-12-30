@@ -10,6 +10,8 @@ For a table, identify the affected row/column. Use faithful extracted cells or a
 
 ## Explain the issue concretely
 
+Use a short question as a heading when it names the decision more clearly. Start with the specific participant, response, table entry or sentence that drives the problem. Walk the reader through one example or a small comparison table and give the consequence in the units used by the paper. In a follow-up, say what changed since the authors last considered the issue. Keep a resolved question out of the action list.
+
 Lead with what actually happened. Then give only the background needed to see why it matters. For example, define a nested comparison by saying that one model must be obtainable solely by restricting the other; explain what changed in this paper's constraints. Do not stop at “identification is inconsistent.”
 
 Where useful, show a short numerical comparison isolating the cause:

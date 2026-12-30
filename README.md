@@ -67,6 +67,8 @@ Specify the manuscript version, available materials and review scope. The skill 
 
 ## Review, choose and return
 
+For a follow-up, provide the revised draft and the previous choices. Ask for new issues only to keep settled decisions off the list unless fresh evidence changes the recommendation. Background questions can have their own read-only sections after the action list. Optional supporting images expand in the offline HTML, with descriptive captions in print. Only open issues appear in the choices file.
+
 1. Open the generated HTML locally and click anywhere in the implementation option you want. Its linked wording is included automatically, and a check appears beside the issue number. That selection is the instruction to implement it.
 2. If you want to discuss the issue instead, select **Discuss Further** after the proposed options. A question mark appears beside the issue number, and a textbox opens for your question, concern or alternative suggestion.
 3. Click **Edit wording** to revise a proposed passage. You can also include/exclude individual passages or leave an issue unselected for now.

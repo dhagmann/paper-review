@@ -15,6 +15,13 @@ Produce a report that coauthors can act on without opening audit logs or reconst
 
 For an empirical/statistical review, read [references/review-method.md](references/review-method.md). It covers units, missingness, tests, model comparisons and collection/version provenance.
 
+## Review a revision
+
+- Read the author's latest directions, including choices made in conversation. Keep a private record of each previous decision, its scope and any conditions. Check implementation against the compiled draft and analysis. Do not apply an unselected alternative.
+- For a fresh review, work from the revised materials. If multiple reviewers are requested, let them assess the same version independently. Verify their findings against the underlying evidence, resolve disagreements and combine duplicates before preparing a single report.
+- When asked for new issues only, omit accepted judgments, declined changes and repeats. Reopen a point only when a new result, a changed passage or a consequential gap in implementation changes what the authors need to do. Explain the new evidence and its consequence in the item.
+- Keep answers to requested background questions in optional read-only `discussion` sections. Reserve numbered issues for decisions or edits still needed. A question the reader wants to raise about an open issue belongs in its **Discuss Further** box.
+
 ## Write actionable issues
 
 Read [references/report-style.md](references/report-style.md) before composing the report. The essential shape is:

@@ -311,6 +311,42 @@ async function exported(page, name) {
     assert.equal(await nav.evaluate(() => document.activeElement.closest('article')?.dataset.id), 'NAV1', 'Index navigation must support the keyboard.');
     await nav.setViewportSize({width: 1024, height: 768});
     assert.equal(await nav.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+    const followup = {...multiple, issues: [{...baseIssue, explanation_heading: 'Why check this visit?'}],
+      discussion: [{id: 'timing', title: 'When is the follow-up?', quotes: [baseIssue.quotes[0]],
+        blocks: ['The dates refer to different visits.', {heading: 'Which date counts?'},
+          {table: {title: 'Visits', headers: ['Visit','Day'], rows: [['First','1']]}},
+          {figure: {path: path.join(root, 'docs', 'sample-report.png'), label: 'Show example',
+            caption: 'Example from an invented review.', expandable: true}}]}]};
+    const noteInput = path.join(temp, 'followup.json');
+    fs.writeFileSync(noteInput, JSON.stringify(followup));
+    const mixed = build(noteInput, path.join(temp, 'mixed'));
+    await nav.goto(pathToFileURL(mixed).href);
+    assert.match(await nav.locator('article.issue').innerText(), /Why check this visit\?/);
+    assert.equal(await nav.locator('.issue-index-link').count(), 1);
+    await nav.locator('.discussion-index button').click();
+    assert.equal(await nav.evaluate(() => document.activeElement.textContent), followup.discussion[0].title);
+    assert.equal(await nav.locator('.answer .review-image img').isVisible(), false);
+    await nav.locator('.answer summary').click();
+    assert.equal(await nav.locator('.answer img').isVisible(), true);
+    await nav.emulateMedia({media: 'print'});
+    assert.equal(await nav.locator('.answer img').isVisible(), false);
+    assert.equal(await nav.locator('.answer .image-caption').isVisible(), true);
+    await nav.emulateMedia({media: 'screen'});
+    await nav.locator('.discussion-radio').check();
+    const mixedExport = await exported(nav, 'mixed-choices.json');
+    assert.equal(mixedExport.value.issues.length, 1, 'Background questions never become decisions.');
+    const summaryMixed = python(['scripts/read_decisions.py', mixedExport.file, '--report', mixed]);
+    assert.equal(summaryMixed.status, 0, summaryMixed.stderr);
+    followup.issues = [];
+    followup.no_issues_message = 'No new edits to this paragraph.';
+    fs.writeFileSync(noteInput, JSON.stringify(followup));
+    await nav.goto(pathToFileURL(build(noteInput, path.join(temp, 'notes'))).href);
+    assert.equal(await nav.locator('.review-toolbar').isVisible(), false);
+    assert.equal(await nav.locator('.discussion-index button').isVisible(), true);
+    assert.equal(await nav.locator('.answer .context').count(), 1);
+    followup.discussion[0].quotes[0].text = 'A quotation that is absent from this example.';
+    fs.writeFileSync(noteInput, JSON.stringify(followup));
+    assert.notEqual(python(['scripts/build_report.py', noteInput, '--output-dir', temp, '--html-only']).status, 0);
     assert.deepEqual(errors, []);
     assert.deepEqual(network, [], 'Interactive HTML must work without network requests.');
     console.log('Passed: single-choice approvals, Discuss Further textbox, no name/decision controls, edits, export/import, reload, legacy imports, single-revision issues, retained drafts, mobile/print layouts and offline safety.');

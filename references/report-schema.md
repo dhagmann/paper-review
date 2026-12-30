@@ -41,6 +41,18 @@ Paths are relative to the input JSON. A source can be a PDF or an extracted UTF-
 
 The source mapping is private provenance. Only its human-facing label and quote page/locator appear in the report, not file links or paths.
 
+## Optional discussion
+
+Use a top-level `discussion` array for specific background questions the authors asked you to answer. Each entry needs a unique `id`, a `title` and a nonempty `blocks` array. Add a `location` or checked `quotes` as needed. Each block is a paragraph string or an object containing exactly one of `heading` (string), `table` (table object) or `figure` (figure object). For example
+
+```json
+{"id":"dates","title":"Which visit determines eligibility?",
+ "blocks":["The protocol uses the first visit.",{"heading":"How to read the dates"},
+           "The later date records the follow-up appointment."]}
+```
+
+These sections follow the issues and have index links, without checkboxes, choices or exported decisions. They start on new PDF pages. When there are no open issues, use `issues: []` with a short, scope-limited `no_issues_message`. Omit the discussion array when only new issues are requested.
+
 ## Issue fields
 
 Required fields:
@@ -55,6 +67,8 @@ Required fields:
 
 Optional fields:
 
+- `explanation_heading` gives the explanation a specific heading. Set `new_page` to true to begin the issue on a new printed page when needed after inspecting layout.
+- For a supporting image in an issue or discussion, set `expandable` to true on the figure to reveal it on click. Its label and caption appear in print. Name the source page and summarize the relevant detail in the caption. Keep essential figures visible in both formats by leaving this setting off. Redact private information before embedding any image.
 - `tables`: explanatory/comparison tables placed in the background section.
 - `after_table`: further background paragraphs after those tables.
 - `options`: meaningful alternatives, each with a stable `id`, `label`, `description` and optional `recommended: true`. The recommended choice receives a star but is not preselected.

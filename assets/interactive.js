@@ -12,7 +12,16 @@
   const indexNodes = new Map();
   const showAlternatives = new Set();
   const comparisons = new Set();
-  navigation.hidden = !manifest.issues.length;
+  const notes = document.querySelectorAll('section.answer');
+  navigation.hidden = !manifest.issues.length && !notes.length;
+  if (!manifest.issues.length) {
+    document.querySelector('.index-legend').hidden = true;
+    document.querySelector('.legend').hidden = true;
+    document.querySelector('.review-toolbar').hidden = true;
+  }
+  document.querySelectorAll('.discussion-index button').forEach((button, index) => {
+    button.addEventListener('click', () => jumpToSection(notes[index]));
+  });
   manifest.issues.forEach((issue, index) => {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'issue-index-link'; button.dataset.jumpId = issue.id;
@@ -108,7 +117,10 @@
   }
 
   function jumpToIssue(id) {
-    const node = issueNodes.get(id);
+    jumpToSection(issueNodes.get(id));
+  }
+
+  function jumpToSection(node) {
     if (!node) return;
     const toolbar = document.querySelector('.review-toolbar');
     const top = window.scrollY + node.getBoundingClientRect().top - toolbar.getBoundingClientRect().height - 20;
